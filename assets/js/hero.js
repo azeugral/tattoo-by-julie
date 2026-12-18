@@ -3,15 +3,15 @@
 (()=>{
 const hero=document.querySelector('[data-hero]');if(!hero)return;
 const jan=hero.querySelector('.janela'),cv=hero.querySelector('#gl'),vid=hero.querySelector('video'),leg=hero.querySelector('[data-legenda]'),fio=hero.querySelector('[data-fio]');
-const P=JSON.parse(hero.dataset.pecas);const N=P.length,D=5.6;
+const P=JSON.parse(hero.dataset.pecas);const N=P.length,D=8.4;
 const rec=/[?&]rec=1/.test(location.search),calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const cel=matchMedia('(max-width:760px)').matches&&!rec;
 const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
-const io=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+const io=x=>.5-.5*Math.cos(Math.PI*x);
 let legAt=-1;
 const poeLeg=(k,p)=>{if(k!==legAt){legAt=k;leg.classList.remove('ok');void leg.offsetWidth;leg.textContent=P[k].t;leg.classList.add('ok')}fio.style.transform='scaleX('+p.toFixed(3)+')'};
 // estado do tempo: peça, saída da anterior, avanço da agulha, sombras
-const estado=(t,primeira)=>{const k=Math.floor(t/D)%N,l=t%D;return{k,prev:primeira&&t<D?-1:(k+N-1)%N,sai:sm(0,.6,l),prog:io(Math.min(1,Math.max(0,(l-.35)/2.25))),fim:sm(2.3,2.95,l)}};
+const estado=(t,primeira)=>{const k=Math.floor(t/D)%N,l=t%D;return{k,prev:primeira&&t<D?-1:(k+N-1)%N,sai:sm(0,1.2,l),prog:io(Math.min(1,Math.max(0,(l-.7)/4))),fim:sm(4.1,5.6,l)}};
 // vídeo no celular
 const OFS=.6;const usaVideo=()=>{const tick=()=>{const t=(vid.currentTime||0)+OFS;const e=estado(t,false);poeLeg(e.k,Math.min(1,e.prog*.85+e.fim*.15));requestAnimationFrame(tick)};requestAnimationFrame(tick)};
 if(cel&&vid){vid.muted=true;vid.playsInline=true;let feito=false;
@@ -25,10 +25,10 @@ function gl(){
  const vs=`attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0,1);}`;
  const fs=`precision mediump float;varying vec2 v;uniform sampler2D uF,uP,uM,uA;uniform float uSai,uProg,uFim,uTemA;
  void main(){vec3 f=texture2D(uF,v).rgb,p=texture2D(uP,v).rgb;vec4 m=texture2D(uM,v);float t=m.r,ink=m.g;
-  float on=ink*smoothstep(uProg+.004,uProg-.014,t)*step(.002,uProg);
-  float fresco=ink*step(t,uProg)*smoothstep(.05,0.,uProg-t)*(1.-uFim);
+  float on=ink*smoothstep(uProg+.035,uProg-.035,t)*smoothstep(0.,.03,uProg);
+  float fresco=ink*smoothstep(uProg+.035,uProg-.035,t)*smoothstep(.16,0.,uProg-t)*(1.-uFim);
   vec3 c=mix(p,f,on);
-  c=mix(c,c*vec3(.80,.70,1.06)+vec3(.02,0,.06),fresco*.85);
+  c=mix(c,c*vec3(.86,.80,1.04)+vec3(.015,0,.04),fresco*.5);
   c=mix(c,f,uFim);
   vec3 a=texture2D(uA,v).rgb;c=mix(mix(p,a,uTemA),c,uSai);
   gl_FragColor=vec4(c,1.);}`;

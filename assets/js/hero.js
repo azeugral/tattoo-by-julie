@@ -2,7 +2,7 @@
    seguindo as linhas da própria foto (mapa: R = tempo, G = tinta) e a peça fica inteira. */
 (()=>{
 const hero=document.querySelector('[data-hero]');if(!hero)return;
-const jan=hero.querySelector('.janela'),cv=hero.querySelector('#gl'),vid=hero.querySelector('video'),leg=hero.querySelector('[data-legenda]'),fio=hero.querySelector('[data-fio]');
+const jan=hero.querySelector('.janela'),cv=hero.querySelector('#gl'),vid=jan.querySelector('video'),leg=hero.querySelector('[data-legenda]'),fio=hero.querySelector('[data-fio]');
 const P=JSON.parse(hero.dataset.pecas);const N=P.length,D=8.4;
 const rec=/[?&]rec=1/.test(location.search),calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const cel=matchMedia('(max-width:760px)').matches&&!rec;
